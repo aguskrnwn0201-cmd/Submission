@@ -51,13 +51,13 @@ Ringkasan (rincian di `ROADMAP-FRONTEND.md`):
 
 - [x] F0 — Fondasi (routing, API client, state sesi, komponen dasar)
 - [x] F1 — Siswa: masuk + dashboard (menggunakan data dummy sampai backend tersedia)
-- [ ] F2 — Siswa: kumpul tugas
-- [ ] F3 — Guru: masuk + buat tugas
-- [ ] F4 — Guru: pantau + nilai
-- [ ] F5 — Absensi & data siswa
-- [ ] F6 — Fitur lanjutan guru (reopen, resubmit individual, series)
-- [ ] F7 — Realtime
-- [ ] F8 — Polish + rilis
+- [x] F2 — Siswa: kumpul tugas
+- [x] F3 — Guru: masuk + buat tugas
+- [x] F4 — Guru: pantau + nilai
+- [x] F5 — Absensi & data siswa
+- [x] F6 — Fitur lanjutan guru (reopen, resubmit individual, series)
+- [x] F7 — Realtime
+- [ ] F8 — Polish dan rilis (deploy VPS belum dilakukan)
 
 ---
 

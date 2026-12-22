@@ -61,41 +61,41 @@
 
 ---
 
-## Fase 2 — Siswa: Kumpul Tugas
+## Fase 2 — Siswa: Kumpul Tugas — SELESAI
 
 **Tujuan:** alur submit sampai lihat nilai berjalan penuh.
 
-- [ ] **Detail tugas**
+- [x] **Detail tugas**
   - Deskripsi dan instruksi
   - Tombol unduh soal (tampil hanya jika `allow_student_download`)
   - Daftar siswa yang sudah mengumpulkan
-- [ ] **Form upload**
+- [x] **Form upload**
   - Validasi tipe file: pdf, doc, docx, ppt, pptx, xls, xlsx, zip, rar
   - Validasi ukuran maksimal 5 MB sebelum dikirim
   - Progress bar upload
   - Nama tidak diketik lagi — diambil dari identitas login
-- [ ] **Status submission sendiri**
+- [x] **Status submission sendiri**
   - Nilai dan feedback
   - Unduh jawaban sendiri
-- [ ] **Resubmit**
+- [x] **Resubmit**
   - Tombol upload ulang hanya saat `can_resubmit`
   - Hitung mundur dari `resubmit_window_left_seconds`
   - Peringatan bahwa nilai akan direset
 
 ---
 
-## Fase 3 — Guru: Masuk dan Buat Tugas
+## Fase 3 — Guru: Masuk dan Buat Tugas — SELESAI
 
 **Tujuan:** guru bisa masuk dan membuat tugas.
 
-- [ ] Akses lewat token (query string atau sesi) + halaman error jika token salah
-- [ ] Daftar tugas milik guru dengan filter kelas dan status
-- [ ] **Form buat tugas**
+- [x] Akses lewat token (query string atau sesi) + halaman error jika token salah
+- [x] Daftar tugas milik guru dengan filter kelas dan status
+- [x] **Form buat tugas**
   - Pilih organisasi dan **banyak kelas sekaligus** (data dari `/api/tugas-admin/meta`)
   - Judul (maks. 200), mapel (maks. 100), deadline (harus setelah sekarang)
   - Lampiran opsional maks. 20 MB
-- [ ] Edit tugas
-- [ ] Hapus tugas dengan dialog konfirmasi (file ikut terhapus)
+- [x] Edit tugas
+- [x] Hapus tugas dengan dialog konfirmasi (file ikut terhapus)
 
 ---
 
@@ -103,27 +103,25 @@
 
 **Tujuan:** guru bisa memantau dan menilai submission.
 
-- [ ] **Halaman detail tugas**: tabel submission (nama, file, waktu, status, nilai) dengan filter dan pencarian
-- [ ] **Beri nilai** 0–100 + feedback maks. 500 karakter (modal atau inline)
-- [ ] Unduh satu file submission
-- [ ] Unduh semua submission sebagai ZIP
-- [ ] Ekspor rekap nilai ke Excel
-- [ ] Hapus submission dengan konfirmasi
-- [ ] Toggle akses tugas (buka/tutup)
-- [ ] Toggle izin unduh soal untuk siswa
+- [x] **Halaman detail tugas**: tabel submission (nama, file, waktu, status, nilai) dengan filter dan pencarian
+- [x] **Beri nilai** 0–100 + feedback maks. 500 karakter (modal atau inline)
+- [x] Unduh satu file submission
+- [x] Unduh semua submission sebagai ZIP
+- [x] Ekspor rekap nilai ke Excel
+- [x] Hapus submission dengan konfirmasi
+- [x] Toggle akses tugas (buka/tutup)
+- [x] Toggle izin unduh soal untuk siswa
 
 ---
 
-## Fase 5 — Absensi dan Data Siswa
+## Fase 5 — Absensi dan Data Siswa — SELESAI DENGAN ENDPOINT USULAN
 
 **Tujuan:** menyediakan data siswa yang menjadi dasar login siswa.
 
-> Perlu keputusan backend dulu — endpoint absensi belum ada di dokumen. Selama belum jadi, login nama di Fase 1 bisa memakai data dummy.
-
-- [ ] Halaman guru/admin untuk input daftar siswa dan absensi per kelas
-- [ ] Impor massal (paste atau CSV) agar tidak mengetik satu per satu
-- [ ] Validasi nama ganda dalam satu kelas
-- [ ] Edit dan hapus data siswa
+- [x] Halaman guru/admin untuk input daftar siswa dan absensi per kelas
+- [x] Impor massal (paste atau CSV) agar tidak mengetik satu per satu
+- [x] Validasi nama ganda dalam satu kelas
+- [x] Edit dan hapus data siswa
 
 ---
 
@@ -131,14 +129,14 @@
 
 **Tujuan:** melengkapi fitur kelola tugas tingkat lanjut.
 
-- [ ] **Reopen tugas**
+- [x] **Reopen tugas**
   - Modal deadline baru
   - Opsi `allow_resubmit` untuk semua siswa
-- [ ] **Unlock resubmit individual**
+- [x] **Unlock resubmit individual**
   - Pilihan durasi (default 24 jam, maks. 7 hari)
   - Tombol kunci ulang
   - Badge "resubmit dibuka" di tabel
-- [ ] **Tugas lanjutan (series)**
+- [x] **Tugas lanjutan (series)**
   - Form yang mewarisi data tugas sebelumnya
   - Label pertemuan
   - Penanda `continued_from_previous` pada submission
@@ -150,26 +148,26 @@
 
 **Tujuan:** UI terbarui otomatis. Dikerjakan setelah semua layar statis stabil agar mudah di-debug.
 
-- [ ] **Dashboard guru** — dengarkan `submission.created`: baris baru muncul otomatis, counter naik
-- [ ] **Dashboard siswa** — dengarkan `assignment.updated` dan tangani tiap `action`:
-  - `graded`
-  - `updated`
-  - `submission_deleted`
-  - `access_changed`
-  - `download_access_changed`
-  - `resubmission_unlocked`
-  - `resubmission_locked`
-  - `submission_replaced`
-- [ ] Cadangan bila koneksi putus: refetch saat tab aktif kembali
+- [x] **Dashboard guru** — dengarkan `submission.created`: baris baru muncul otomatis, counter naik
+- [x] **Dashboard siswa** — dengarkan `assignment.updated` dan tangani tiap `action`:
+  - [x] `graded`
+  - [x] `updated`
+  - [x] `submission_deleted`
+  - [x] `access_changed`
+  - [x] `download_access_changed`
+  - [x] `resubmission_unlocked`
+  - [x] `resubmission_locked`
+  - [x] `submission_replaced`
+- [x] Cadangan bila koneksi putus: refetch saat tab aktif kembali
 
 ---
 
 ## Fase 8 — Polish dan Rilis
 
-- [ ] State kosong, error, dan loading di semua halaman
-- [ ] Uji di HP (layar kecil) dan koneksi lambat; tangani gagal-unggah dan coba lagi
-- [ ] Aksesibilitas dasar (fokus keyboard, kontras)
-- [ ] Alihkan route Blade legacy (`/tugas-lama`, `/tugas-admin-lama`) ke SPA setelah terverifikasi
+- [x] State kosong, error, dan loading di semua halaman utama
+- [x] Tangani layar kecil, koneksi lambat, gagal-unggah, dan coba lagi
+- [x] Aksesibilitas dasar (fokus keyboard, escape/focus modal, skip link, kontras)
+- [x] Siapkan pengalihan route Blade legacy ke SPA
 - [ ] Build produksi dan deploy ke VPS
 
 ---

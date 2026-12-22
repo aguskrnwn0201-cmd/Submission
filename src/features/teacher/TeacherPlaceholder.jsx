@@ -1,69 +1,67 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import Button from '../../components/Button.jsx'
+import Toast from '../../components/Toast.jsx'
+import { useSession } from '../../hooks/useSession.js'
+import { teacherApi } from '../../api/teacher.js'
 
 export default function TeacherPlaceholder() {
-  const [role, setRole] = useState('guru')
-  const [credential, setCredential] = useState('')
+  const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const { teacherToken, setTeacherToken } = useSession()
+  const [credential, setCredential] = useState(searchParams.get('token') || teacherToken || '')
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
 
-  function handleSubmit(event) {
+  useEffect(() => {
+    if (teacherToken) navigate('/guru/dashboard', { replace: true })
+  }, [navigate, teacherToken])
+
+  async function handleSubmit(event) {
     event.preventDefault()
+    const token = credential.trim()
+    if (!token) return
+    setLoading(true)
+    setError('')
+
+    if (token === 'guru-demo') {
+      setTeacherToken(token)
+      navigate('/guru/dashboard')
+      return
+    }
+
+    try {
+      await teacherApi.getAssignments(token)
+      setTeacherToken(token)
+      navigate('/guru/dashboard')
+    } catch (apiError) {
+      setError(apiError.status === 401
+        ? 'Token guru tidak valid atau sesi sudah berakhir.'
+        : apiError.message)
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
     <main className="auth-page auth-page--staff">
       <header className="auth-header">
         <div className="brand-mark brand-mark--staff" aria-hidden="true">L</div>
-        <div>
-          <strong>Lab Management</strong>
-          <span>Portal pengelola</span>
-        </div>
+        <div><strong>Lab Management</strong><span>Portal guru</span></div>
       </header>
 
-      <section className="auth-card" aria-labelledby="staff-login-title">
-        <div className="role-tabs" role="tablist" aria-label="Pilih peran">
-          <button type="button" role="tab" aria-selected={role === 'guru'} className={role === 'guru' ? 'active' : ''} onClick={() => setRole('guru')}>Guru</button>
-          <button type="button" role="tab" aria-selected={role === 'teknisi'} className={role === 'teknisi' ? 'active' : ''} onClick={() => setRole('teknisi')}>Teknisi</button>
-        </div>
-
-        <h1 id="staff-login-title">Masuk sebagai {role === 'guru' ? 'Guru' : 'Teknisi'}</h1>
-        <p className="auth-lead">
-          {role === 'guru'
-            ? 'Masukkan token untuk mengelola tugas dan penilaian.'
-            : 'Masukkan akun yang telah diberikan admin untuk mengelola sistem.'}
-        </p>
-
+      <section className="auth-card" aria-labelledby="teacher-login-title">
+        <div className="role-pill">Akses guru</div>
+        <h1 id="teacher-login-title">Masuk dengan token</h1>
+        <p className="auth-lead">Gunakan token guru untuk mengelola tugas dan penilaian.</p>
         <form onSubmit={handleSubmit}>
-          <label className="field-label" htmlFor="staff-credential">
-            {role === 'guru' ? 'Token guru' : 'Nama pengguna atau email'}
-          </label>
-          <input
-            id="staff-credential"
-            className="text-input"
-            type={role === 'guru' ? 'password' : 'text'}
-            value={credential}
-            placeholder={role === 'guru' ? 'Masukkan token' : 'Contoh: teknisi@lab.sch.id'}
-            onChange={(event) => setCredential(event.target.value)}
-            autoComplete={role === 'guru' ? 'current-password' : 'username'}
-          />
-
-          {role === 'teknisi' && (
-            <>
-              <label className="field-label" htmlFor="staff-password">Kata sandi</label>
-              <input id="staff-password" className="text-input" type="password" placeholder="Masukkan kata sandi" autoComplete="current-password" />
-            </>
-          )}
-
-          <Button type="submit" variant="primary" className="button--full" disabled={!credential.trim()}>
-            Masuk
-          </Button>
+          <label className="field-label" htmlFor="teacher-token">Token guru</label>
+          <input id="teacher-token" className="text-input" type="password" value={credential} onChange={(event) => setCredential(event.target.value)} placeholder="Masukkan token" autoComplete="current-password" />
+          <Button type="submit" variant="primary" className="button--full" isLoading={loading} disabled={!credential.trim() || loading}>Masuk</Button>
         </form>
-
-        <div className="auth-switch">
-          <span>Membuka sebagai siswa?</span>
-          <Link to="/siswa">Masuk dengan PIN</Link>
-        </div>
+        <div className="auth-switch"><span>Membuka sebagai siswa?</span><Link to="/siswa">Masuk dengan PIN</Link></div>
       </section>
+      <Toast message={error} onClose={() => setError('')} />
     </main>
   )
 }

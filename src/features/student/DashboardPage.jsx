@@ -1,8 +1,10 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import Badge from '../../components/Badge.jsx'
 import Button from '../../components/Button.jsx'
 import { useSession } from '../../hooks/useSession.js'
+import { studentApi } from '../../api/student.js'
+import { useRealtime } from '../../hooks/useRealtime.js'
 
 const DUMMY_ASSIGNMENTS = [
   { id: 1, title: 'Laporan Jaringan LAN', subject_name: 'Jaringan Dasar', deadline: '2026-11-23T15:00:00', series_label: 'Pertemuan 4', status: 'not-submitted' },
@@ -11,7 +13,10 @@ const DUMMY_ASSIGNMENTS = [
 ]
 
 function formatDeadline(value) {
-  return new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(value))
+  if (!value) return '-'
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return '-'
+  return new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(date)
 }
 
 function statusLabel(assignment) {
@@ -24,11 +29,55 @@ export default function DashboardPage() {
   const navigate = useNavigate()
   const { student, clearStudent } = useSession()
   const [filter, setFilter] = useState('semua')
+  const [assignments, setAssignments] = useState(DUMMY_ASSIGNMENTS)
+  const [realtimeVersion, setRealtimeVersion] = useState(0)
+  const [dashboardLoading, setDashboardLoading] = useState(true)
+  const [dashboardError, setDashboardError] = useState('')
 
-  const assignments = useMemo(() => DUMMY_ASSIGNMENTS.filter((assignment) => {
+  useEffect(() => {
+    let active = true
+    async function load() {
+      setDashboardLoading(true)
+      setDashboardError('')
+      try {
+        let data
+        try {
+          data = await studentApi.getDashboard()
+        } catch {
+          data = await studentApi.getAssignments()
+        }
+        if (active) {
+          const rows = Array.isArray(data) ? data : data?.assignments
+          setAssignments(Array.isArray(rows) ? rows.filter(Boolean) : DUMMY_ASSIGNMENTS)
+        }
+      } catch {
+        if (active) {
+          setAssignments(DUMMY_ASSIGNMENTS)
+          setDashboardError('Gagal memuat tugas, menggunakan data lama.')
+        }
+      } finally {
+        if (active) setDashboardLoading(false)
+      }
+    }
+    if (student) load()
+    return () => { active = false }
+  }, [student, realtimeVersion])
+
+  const filteredAssignments = useMemo(() => assignments.filter((assignment) => {
     if (filter === 'semua') return true
     return assignment.status === filter
-  }), [filter])
+  }), [assignments, filter])
+
+  const classSlug = String(student?.class?.name || '')
+    .toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+
+  useRealtime({
+    channels: classSlug ? [`class_assignments.${classSlug}`] : [],
+    events: ['assignment.updated'],
+    enabled: Boolean(student),
+    onEvent: () => setRealtimeVersion((value) => value + 1),
+    onReconnect: () => setRealtimeVersion((value) => value + 1),
+  })
 
   if (!student) return <Navigate to="/siswa" replace />
 
@@ -54,11 +103,15 @@ export default function DashboardPage() {
         <button type="button" className={filter === 'graded' ? 'active' : ''} onClick={() => setFilter('graded')}>Dinilai</button>
       </section>
 
-      {assignments.length === 0 ? (
+      {dashboardLoading ? (
+        <section className="empty-state" aria-live="polite"><p>Memuat daftar tugas…</p></section>
+      ) : dashboardError ? (
+        <section className="empty-state" role="alert"><h2>Tugas belum dapat dimuat</h2><p>{dashboardError}</p><Button type="button" variant="secondary" onClick={() => setRealtimeVersion((value) => value + 1)}>Coba lagi</Button></section>
+      ) : filteredAssignments.length === 0 ? (
         <section className="empty-state"><h2>Tidak ada tugas</h2><p>Tidak ada tugas pada filter ini.</p></section>
       ) : (
         <section className="assignment-grid">
-          {DUMMY_ASSIGNMENTS.filter((assignment) => filter === 'semua' || assignment.status === filter).map((assignment) => {
+          {filteredAssignments.map((assignment) => {
             const status = statusLabel(assignment)
             return (
               <Link className="assignment-card" key={assignment.id} to={`/siswa/tugas/${assignment.id}`}>

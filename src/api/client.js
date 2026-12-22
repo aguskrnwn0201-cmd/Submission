@@ -35,6 +35,11 @@ export async function apiRequest(path, options = {}) {
   }
 
   if (!response.ok) {
+    if (response.status === 401) {
+      const target = path.startsWith('/api/tugas-admin') ? '/guru' : '/siswa'
+      if (window.location.pathname !== target) window.location.assign(target)
+    }
+
     const fieldErrors = data?.errors || {}
     const message = data?.message
       ? getErrorMessage({ status: response.status, message: data.message })
@@ -45,11 +50,12 @@ export async function apiRequest(path, options = {}) {
   return data
 }
 
-export function upload(path, formData, onProgress) {
+export function upload(path, formData, onProgress, token = '') {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest()
     xhr.open('POST', `${API_BASE}${path}`)
     xhr.withCredentials = true
+    if (token) xhr.setRequestHeader('Authorization', `Bearer ${token}`)
 
     xhr.upload.addEventListener('progress', (event) => {
       if (event.lengthComputable && onProgress) {
@@ -69,6 +75,10 @@ export function upload(path, formData, onProgress) {
         resolve(data)
       } else {
         const status = xhr.status
+        if (status === 401) {
+          const target = path.startsWith('/api/tugas-admin') ? '/guru' : '/siswa'
+          if (window.location.pathname !== target) window.location.assign(target)
+        }
         const message = data?.message
           ? getErrorMessage({ status, message: data.message })
           : getErrorMessage({ status })
